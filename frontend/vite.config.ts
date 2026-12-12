@@ -93,8 +93,11 @@ export default defineConfig({
       } as PluginOption),
   ].filter(Boolean),
   server: {
-    host: '0.0.0.0',
-    allowedHosts: true,
+    // CVE-2026-140097: o dev server só escuta em localhost por padrão. Quem precisa
+    // expô-lo (ex.: dentro do contêiner do bench) define GAMEPLAN_DEV_HOST=0.0.0.0
+    // e publica a porta só em 127.0.0.1 no host. `allowedHosts: true` foi removido:
+    // ele desliga a checagem do cabeçalho Host e facilita ataques de DNS rebinding.
+    host: process.env.GAMEPLAN_DEV_HOST || 'localhost',
     // Allow serving the symlinked checkout's real path (yarn dev:local).
     fs: {
       allow: ['..', 'node_modules', '../frappe-ui'],
